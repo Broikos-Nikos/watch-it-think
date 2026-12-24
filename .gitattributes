@@ -1,0 +1,15 @@
+# Every text file is stored and checked out with LF, whatever core.autocrlf says
+# on the machine. Added 2026-12-24, after a fresh clone of tokenlab on Windows
+# failed check:measurement: the gate regenerates a committed file and compares
+# the two as text, the checkout had turned the committed one into CRLF, and the
+# report named line after line as different while printing them identically,
+# because the difference was a character nobody can see. A visitor who cloned it
+# could not build it, and the runner is Linux so nothing went red.
+#
+# Five of the sixteen public repositories here already had this file. These are
+# the eleven that did not.
+* text=auto eol=lf
+
+*.png binary
+*.onnx binary
+*.woff2 binary
