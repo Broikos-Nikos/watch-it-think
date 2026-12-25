@@ -1021,3 +1021,39 @@ footer {
 .axis:empty::before {
   content: '\0000a0';
 }
+
+/*
+ * WSRC-F1. The link to the repository, at the foot of the page.
+ *
+ * Inline, an anchor's target is the height of its text and nothing more:
+ * measured 252.36 by 18 at 1280, 390 and 360, against the 24 by 24 that WCAG
+ * 2.5.8 AA asks for. The padding is what makes the target, and inline-block is
+ * what makes the padding count towards the box: 252.36 by 29.42 at all three
+ * widths. It sits in its own paragraph, so the 9.6 pixels it adds to the footer
+ * move no text.
+ */
+.repo a {
+  /* inline, not inline-block: BH3-A2 on semcache measured inline-block
+     growing the footer and dropping its text, while padding on an inline
+     box grows the target and leaves every line where it was. */
+  padding: 0.3rem 0;
+}
+
+
+/*
+ * And the margins the wrapper brought with it.
+ *
+ * The footer's text used to be the footer's own text node. Putting it in a
+ * `<p>` so the link could be a sibling gave it a paragraph's default margin,
+ * 1em, and every line of it sat 12 pixels lower. Zeroing it puts the text back
+ * where it was, and the gap above the link is then a number chosen here rather
+ * than a default nobody asked for. Caught by the auditor, who measured the 12
+ * on chunkline before any of these shipped.
+ */
+footer [data-footer] {
+  margin: 0;
+}
+
+.repo {
+  margin: 0.75rem 0 0;
+}

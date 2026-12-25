@@ -254,7 +254,17 @@
       </section>
     </main>
 
-    <footer data-footer></footer>
+    <footer>
+      <p data-footer></p>
+      <!--
+        WSRC-F1. The page had no anchor on it at all, so a visitor who arrived
+        from a card or a search result had no way to the code the page is an
+        argument about. The link is written here rather than by the script,
+        because the script sets the footer's textContent and a reader with no
+        JavaScript is exactly the reader who needs it.
+      -->
+      <p class="repo"><a href="https://github.com/Broikos-Nikos/watch-it-think">Source, measurement and gates on GitHub</a></p>
+    </footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>
