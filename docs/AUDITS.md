@@ -316,7 +316,7 @@ kept here because commit messages cite them like any other.
 
 | id | severity | status | finding |
 |---|---|---|---|
-| `WSRC-F1` | medium | open | The live page has no link to the repository it is about. Measured on the eleven live pages at tick 257: five have none, and four of those five carry no anchor at all. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. |
+| `WSRC-F1` | medium | open | The live page has no link to the repository it is about. Measured on all sixteen live pages at tick 258, after the auditor corrected an eleven that was the number of published audit lists rather than of live pages: five have no link to the repository, and four of those five carry no anchor at all. agentscope, chunkline, evalkit and watch-it-think have none; tokenlab has one anchor and it is not to GitHub. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. |
 | `WSELF-F1` | high | fixed, tick 104 | Four of the twenty four claims in check:claims were bare digits and could not fail: layers "6" occurs 19 times in the README, heads "4" occurs 23 times |
 | `WAUD-F1` | medium | fixed, tick 164 | The commit log cites 41 finding ids and the repository publishes no list to resolve them |
 | `WBUD-F1` | medium | fixed, tick 176 | The throttled sweep budget was two absolute numbers and failed the morning after it was written |
