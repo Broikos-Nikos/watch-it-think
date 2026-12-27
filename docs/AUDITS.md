@@ -5,7 +5,7 @@ Commit messages cite identifiers like `WDR-F1`. This is what they refer to.
 Seventeen audit passes and the workspace sweeps. Each pass was run against
 one assigned perspective and nothing else.
 
-**204 findings, 153 closed, 51 open**, across the 17 perspectives that produced them.
+**207 findings, 156 closed, 51 open**, across the 17 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -312,7 +312,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-28 findings, 20 closed.
+31 findings, 23 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -341,6 +341,9 @@ kept here because commit messages cite them like any other.
 | `WPRO-F1` | medium | open | The profile text names bslm, axium and oneclaw and none of the three published pages, and the bio and website fields are empty |
 | `WTAP-F1` | low | open | Controls shorter than 24 pixels at a phone width |
 | `WSIX-F1` | low | fixed, tick 276 | The switches section counted its own switches wrong, in both of the two places it states the count. The table had six rows under a heading reading "The five switches" and a sentence reading "Five environment variables change what the gates do"; FFMPEG was documented into it and neither count moved. That section exists because WM2-F10 found that a switch armed by a string nobody can find is a switch nobody sets, so a section miscounting its own switches is the same defect one level up. `check:claims` reads the heading word, the sentence word and the rows now, and six breaks fail it: either count put back to five, a seventh row added, the heading removed, one row mangled so it is not counted, and every row mangled. |
-| `WSIX-A1` | low | fixed, tick 276 | The assertion stayed green while the rendered table showed fewer switches than the count. Four shapes passed it, all found by the auditor in one pass on the day it was written: a blank line after the third row renders three rows, the FFMPEG row inside an HTML comment renders five, the whole table inside a fenced block renders as code rather than a table, and a duplicated `RELEASE` row renders six rows naming five switches. The table is taken the way a renderer takes it now: comments and fenced blocks removed, the first delimiter row found, then the contiguous pipe lines under it, and the names have to be distinct. All four fail. |
+| `WSIX-A1` | low | fixed, tick 276 | The assertion stayed green while the rendered table showed fewer switches than the count. Four shapes passed it, all found by the auditor in one pass on the day it was written: a blank line after the third row renders three rows, the FFMPEG row inside an HTML comment renders five, the whole table inside a backtick fence renders as code rather than a table, which is my break rather than the auditor whose own moved only the FFMPEG row, and a duplicated `RELEASE` row renders six rows naming five switches. The table is taken the way a renderer takes it now: comments and fenced blocks removed, the first delimiter row found, then the contiguous pipe lines under it, and the names have to be distinct. All four fail. |
 | `WSIX-A2` | low | fixed, tick 276 | The count in prose was matched anywhere in the README rather than inside its own section. A sentence reading "Six environment variables change what the gates do." placed earlier in the file satisfied the gate while the section under the heading still said Five. The sentence is read inside the section now, and that break fails. |
 | `WSIX-A3` | low | fixed, tick 276 | The assertion failed on two README shapes that render correctly. A second table in the same section listing `WIT_URL` and `CAPTURE_FAIL_AT` counted as eight rows, and a row indented two spaces, which GitHub still renders as part of the table, counted as five. The contiguous rule stops at the end of the first table and up to three leading spaces are allowed, so both pass. A gate that fails a correct document costs what one that misses a defect costs. |
+| `WSIX-A4` | low | fixed, tick 276 | Only backtick fences were stripped, so a table inside a tilde fence still counted. A `~~~` fence renders as code and no table at all, and the gate stayed green over it. Both fence characters are stripped now and both shapes fail with "the switches section has no table a renderer would draw". |
+| `WSIX-A5` | low | fixed, tick 276 | A comment inside a cell split the row it was in, so a correct table failed. Comments were being replaced by a newline; a comment becomes a space now and that README passes. A gate that fails a correct document costs what one that misses a defect costs. |
+| `WSIX-A6` | low | fixed, tick 276 | A fenced block with a hash line in it ended the section before the table. The section was cut at the next heading before the fences were removed, so a bash block containing a line starting with a hash read as a heading and the gate found no table. Fences are removed first and the heading is looked for in what is left. |

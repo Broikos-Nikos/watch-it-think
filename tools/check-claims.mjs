@@ -365,10 +365,22 @@ if (!switchHeading) {
   console.error('FAIL  the switches section has no "### The <word> switches" heading, so this gate has nothing to compare')
 } else {
   const after = readmeRaw.slice(readmeRaw.indexOf(switchHeading[0]) + switchHeading[0].length)
+  /*
+   * Fences and comments go first, and the section is found in what is left.
+   * WSIX-A4 to A6, all three from the auditor's second pass:
+   *
+   *   a ~~~ fence was not stripped at all, so a table inside one still counted
+   *   a comment became a newline, so a comment inside a cell split a good row
+   *   a bash fence with a "# ..." line in it was read as the next heading, so
+   *     the section ended before the table
+   *
+   * Hence: both fence characters, a comment becomes a space, and the heading
+   * that ends the section is looked for after the fences are gone.
+   */
+  const withoutFences = after.replace(/^(?: {0,3})(?:```|~~~)[\s\S]*?^(?: {0,3})(?:```|~~~)[^\n]*$/gm, '\n')
+  const withoutComments = withoutFences.replace(/<!--[\s\S]*?-->/g, ' ')
   /* The section ends at the next heading of any level, or at a rule. */
-  const sectionRaw = after.split(/\n#{1,6} |\n---/)[0]
-  /* What a renderer does not show is not in the table. */
-  const section = sectionRaw.replace(/```[\s\S]*?```/g, '\n').replace(/<!--[\s\S]*?-->/g, '\n')
+  const section = withoutComments.split(/\n#{1,6} |\n---/)[0]
   const switchSentence = section.match(/^ {0,3}([A-Z][a-z]+) environment variables change what the gates do\./m)
 
   const lines = section.split('\n')
