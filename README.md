@@ -201,8 +201,9 @@ src/lib/attention.ts    24 fields a frame, painted from a precomputed ramp
 src/lib/router.ts       onnxruntime-web, wasm, one thread
 ```
 
-The Python tools need `torch`, `onnx` and `onnxruntime`, and the checkpoint. You
-do not need any of it to run the page.
+The Python tools need the four packages pinned in `tools/requirements.txt`, and
+the checkpoint. Set `PYTHON` to the interpreter that has them, which is what
+`check:tools` runs them with. You do not need any of it to run the page.
 
 `npm run capture` needs one program npm does not install: **ffmpeg**, which
 turns the recorded webm into the GIF at the top of this file. Install it
@@ -231,9 +232,9 @@ Before publishing:
 npm run release   # both of the above, with RELEASE=1
 ```
 
-### The five switches
+### The six switches
 
-Five environment variables change what the gates do. They were documented only
+Six environment variables change what the gates do. They were documented only
 inside the files that read them, which is WM2-F10: a switch armed by a string
 that exists nowhere else is a switch nobody finds.
 

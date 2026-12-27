@@ -5,7 +5,7 @@ Commit messages cite identifiers like `WDR-F1`. This is what they refer to.
 Seventeen audit passes and the workspace sweeps. Each pass was run against
 one assigned perspective and nothing else.
 
-**200 findings, 146 closed, 54 open**, across the 17 perspectives that produced them.
+**201 findings, 150 closed, 51 open**, across the 17 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -122,7 +122,7 @@ queue does not.
 
 ## `WS`, supply chain
 
-12 findings, 9 closed.
+12 findings, 11 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -135,8 +135,8 @@ queue does not.
 | `WS-F7` | medium | fixed, tick 202 | meta.json is fetched at runtime and 109 of its strings reach innerHTML, while the gate reading that file checks only its numbers |
 | `WS-F8` | medium | fixed, tick 220 | There is no CI, so nothing has ever installed this project from its own lockfile |
 | `WS-F9` | medium | fixed, tick 59 | The licence is one sentence of prose, the machine readable metadata says the opposite, and the MIT runtime ships with no notice |
-| `WS-F10` | low | open | wait-on costs 39 packages, including all of lodash, joi, axios and rxjs, to poll one localhost URL |
-| `WS-F11` | low | open | @types/node is the only floating version in a package.json where everything else is pinned to the patch |
+| `WS-F10` | low | fixed, tick 276 | wait-on costs 39 packages, including all of lodash, joi, axios and rxjs, to poll one localhost URL. Answered at tick 147 by the sweep that replaced it with thirteen lines of fetch and AbortSignal.timeout, and never written back to the queue. Verified at tick 276: no wait-on in package.json and none in package-lock.json. |
+| `WS-F11` | low | fixed, tick 276 | @types/node is the only floating version in a package.json where everything else is pinned to the patch. Pinned to 24.13.6, which is what the lockfile already resolved, so the installed tree is unchanged and only the range is. |
 | `WS-F12` | low | open | onnxruntime-web installs 139 MB to ship 14 MB, and the honest limits tell the visitor about the download and not the reader about the clone |
 
 ## `WD`, design eye
@@ -185,7 +185,7 @@ queue does not.
 
 ## `WM2`, maintainer
 
-16 findings, 12 closed.
+16 findings, 13 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -201,7 +201,7 @@ queue does not.
 | `WM2-F10` | medium | fixed, tick 210 | RELEASE=1 is documented only inside the gate that reads it, and the publish step it names does not exist |
 | `WM2-F11` | medium | fixed, tick 211 | Nine of the gates' DOM hooks are presentational class names, and eighteen design findings are about to rewrite that markup |
 | `WM2-F12` | medium | fixed, tick 212 | check:draw slices a function out of the source with indexOf and evals it |
-| `WM2-F13` | low | open | PYTHON and tools/requirements.txt appear nowhere in the README |
+| `WM2-F13` | low | fixed, tick 276 | PYTHON and tools/requirements.txt appear nowhere in the README. Half of it was already answered: PYTHON has been in the switches table since WM2-F10. The requirements file was named nowhere, so the build section points at it now and says what PYTHON is for. |
 | `WM2-F14` | low | open | The model's shape is hardcoded as 24 in one gate and nowhere else |
 | `WM2-F15` | low | open | Seventeen of the nineteen gates are outside the typecheck |
 | `WM2-F16` | low | open | Nothing checks the sample sentences, and adding one passes all nineteen gates while making an open finding worse |
@@ -312,11 +312,11 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-24 findings, 16 closed.
+25 findings, 17 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
-| `WSRC-F1` | medium | fixed, tick 269 | The live page has no link to the repository it is about. Measured on all sixteen live pages at tick 258, after the auditor corrected an eleven that was the number of published audit lists rather than of live pages: five have no link to the repository, and four of those five carry no anchor at all. agentscope, chunkline, evalkit and watch-it-think have none; tokenlab has one anchor and it is not to GitHub. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. Fixed tick 269: the link is written into index.html rather than by the script, because the script sets the footer's textContent and a reader without JavaScript needs it most. Measured at 1280, 390 and 360, the same at all three: the anchor is 252.36 by 18 inline and 252.36 by 27.59 with 0.3rem of vertical padding, which is what carries it over the 24 by 24 of WCAG 2.5.8 AA. Inline and not inline-block, which is semcache's BH3-A2: with the rule stripped inside the page every line of the footer sits exactly where it sits with it, 0 of 4, 8 and 8 moved, and the footer is the same height either way. The footer's text is now inside a `<p>` so the link can be its sibling, and that paragraph's default margin is zeroed: the auditor measured it moving every line of that text down by 12 pixels, 34 from the footer top to 46, and held the push until it was put back. Held by `tools/check-repo-link.mjs` from tick 269. It reads the page's markup with comments, `script`, `noscript` and `template` taken out, and and walks the tags from there, so it asks where an anchor sits rather than whether a string is present. It refuses one inside `script`, `noscript` or `template`, inside an element carrying `hidden`, or inside an element whose `data-` hook that project's own source overwrites with `textContent`, `innerHTML` or `replaceChildren`. Nine breaks fail it: the anchor deleted, commented out, emptied of text, reduced to `&nbsp;`, moved into the paragraph the script rewrites, moved into a different one the same script rewrites, left only in `noscript`, left only inside a `script` string, and nested two deep inside `hidden`. Five pages that are fine pass it: `aria-hidden="false"` on the paragraph, `data-footer-note` on the footer, a `title` with the word hidden in it, an icon link with no text before a good one, and the link inside a `data-` element no script writes to. The first version of the gate got the last five wrong, because matching text answers a question about structure badly. What it reads is markup and not a built page in a browser, so a link hidden by CSS, or removed by a script that does not use a `data-` hook, is outside what it can see. |
+| `WSRC-F1` | medium | fixed, tick 269 | The live page has no link to the repository it is about. Measured on all sixteen live pages at tick 258, after the auditor corrected an eleven that was the number of published audit lists rather than of live pages: five have no link to the repository, and four of those five carry no anchor at all. agentscope, chunkline, evalkit and watch-it-think have none; tokenlab has one anchor and it is not to GitHub. A visitor who arrives from a card or a search result cannot reach the code the page is an argument about. Fixed tick 269: the link is written into index.html rather than by the script, because the script sets the footer's textContent and a reader without JavaScript needs it most. Measured at 1280, 390 and 360, the same at all three: the anchor is 252.36 by 18 inline and 252.36 by 27.59 with 0.3rem of vertical padding, which is what carries it over the 24 by 24 of WCAG 2.5.8 AA. Inline and not inline-block, which is semcache's BH3-A2: with the rule stripped inside the page every line of the footer sits exactly where it sits with it, 0 of 4, 8 and 8 moved, and the footer is the same height either way. The footer's text is now inside a `<p>` so the link can be its sibling, and that paragraph's default margin is zeroed: the auditor measured it moving every line of that text down by 12 pixels, 34 from the footer top to 46, and held the push until it was put back. Held by `tools/check-repo-link.mjs` from tick 269. It reads the page's markup with comments, `script`, `noscript` and `template` taken out, and walks the tags from there, so it asks where an anchor sits rather than whether a string is present. It refuses one inside `script`, `noscript` or `template`, inside an element carrying `hidden`, or inside an element whose `data-` hook that project's own source overwrites with `textContent`, `innerHTML` or `replaceChildren`. Nine breaks fail it: the anchor deleted, commented out, emptied of text, reduced to `&nbsp;`, moved into the paragraph the script rewrites, moved into a different one the same script rewrites, left only in `noscript`, left only inside a `script` string, and nested two deep inside `hidden`. Five pages that are fine pass it: `aria-hidden="false"` on the paragraph, `data-footer-note` on the footer, a `title` with the word hidden in it, an icon link with no text before a good one, and the link inside a `data-` element no script writes to. The first version of the gate got the last five wrong, because matching text answers a question about structure badly. What it reads is markup and not a built page in a browser, so a link hidden by CSS, or removed by a script that does not use a `data-` hook, is outside what it can see. |
 | `WSELF-F1` | high | fixed, tick 104 | Four of the twenty four claims in check:claims were bare digits and could not fail: layers "6" occurs 19 times in the README, heads "4" occurs 23 times |
 | `WAUD-F1` | medium | fixed, tick 164 | The commit log cites 41 finding ids and the repository publishes no list to resolve them |
 | `WBUD-F1` | medium | fixed, tick 176 | The throttled sweep budget was two absolute numbers and failed the morning after it was written |
@@ -340,3 +340,4 @@ kept here because commit messages cite them like any other.
 | `WRAMP-F1` | low | fixed, tick 184 | Nothing held the 256 step ramp table against the curve it was built from |
 | `WPRO-F1` | medium | open | The profile text names bslm, axium and oneclaw and none of the three published pages, and the bio and website fields are empty |
 | `WTAP-F1` | low | open | Controls shorter than 24 pixels at a phone width |
+| `WSIX-F1` | low | fixed, tick 276 | The switches section counted its own switches wrong, in both of the two places it states the count. The table had six rows under a heading reading "The five switches" and a sentence reading "Five environment variables change what the gates do"; FFMPEG was documented into it and neither count moved. That section exists because WM2-F10 found that a switch armed by a string nobody can find is a switch nobody sets, so a section miscounting its own switches is the same defect one level up. `check:claims` reads the heading word, the sentence word and the rows now, and six breaks fail it: either count put back to five, a seventh row added, the heading removed, one row mangled so it is not counted, and every row mangled. |

@@ -326,6 +326,47 @@ if (!baseline) {
   }
 }
 
+/*
+ * The switches table states how many switches there are twice, in its heading
+ * and in the sentence under it, and nothing held either to the table. The table
+ * grew to six rows when FFMPEG was documented and both numbers stayed at five,
+ * so the section that exists because "a switch armed by a string that exists
+ * nowhere else is a switch nobody finds" was itself miscounting its own switches.
+ * WSIX-F1.
+ *
+ * Counted from the raw text rather than `readme`, for the reason the paragraph
+ * assertion above gives: the flattened copy is one line, so every row and the
+ * heading sit in the same string and any row count can be made to agree with it.
+ */
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
+const switchHeading = readmeRaw.match(/^### The ([a-z]+) switches$/m)
+const switchSentence = readmeRaw.match(/^([A-Z][a-z]+) environment variables change what the gates do\./m)
+
+if (!switchHeading || !switchSentence) {
+  failed++
+  console.error('FAIL  the switches section no longer carries both of its counts, so this gate has nothing to compare')
+  console.error('      Expected a "### The <word> switches" heading and a "<Word> environment variables change what the gates do." sentence.')
+} else {
+  const after = readmeRaw.slice(readmeRaw.indexOf(switchHeading[0]) + switchHeading[0].length)
+  const section = after.split(/\n#{2,3} |\n---/)[0]
+  const rows = section.split('\n').filter((line) => /^\| `[A-Z_0-9]+(=1)?` \|/.test(line))
+  const spelled = NUMBER_WORDS[rows.length] ?? String(rows.length)
+  const said = [switchHeading[1], switchSentence[1].toLowerCase()]
+
+  if (rows.length === 0) {
+    failed++
+    console.error('FAIL  the switches table has no rows this gate can recognise, so its counts are unheld')
+  } else if (said.some((word) => word !== spelled)) {
+    failed++
+    console.error(
+      `FAIL  the switches table has ${rows.length} rows and the README calls it ${said[0]} in the heading and ${said[1]} in the sentence`,
+    )
+    console.error(`      Both should say ${spelled}: ${rows.map((line) => line.split('`')[1]).join(', ')}.`)
+  } else {
+    console.log(`  ok      the switches table has ${rows.length} rows and both counts say ${spelled}`)
+  }
+}
+
 if (failed > 0) {
   console.error(`\n${failed} claims in README.md are not what the measurement says.`)
   process.exit(1)
