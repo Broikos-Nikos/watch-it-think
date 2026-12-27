@@ -337,33 +337,77 @@ if (!baseline) {
  * Counted from the raw text rather than `readme`, for the reason the paragraph
  * assertion above gives: the flattened copy is one line, so every row and the
  * heading sit in the same string and any row count can be made to agree with it.
+ *
+ * ## What the first version got wrong, WSIX-A1 to A3
+ *
+ * It matched any line beginning with a backticked name inside the whole section
+ * and read the sentence anywhere in the README, and the auditor broke it six
+ * ways in one pass. Four of them passed while the rendered table disagreed with
+ * the count: a blank line after the third row renders three rows, a row inside
+ * an HTML comment renders five, the whole table inside a fenced block renders as
+ * code, and a duplicated RELEASE row renders six rows naming five switches. Two
+ * failed a README that was correct: a second table in the same section counted
+ * as eight rows, and a row indented two spaces, which still renders, counted as
+ * five.
+ *
+ * So the table is taken the way a renderer takes it: comments and fenced blocks
+ * removed, the first delimiter row found, then the contiguous pipe lines under
+ * it and nothing after the first blank line. Up to three leading spaces, because
+ * that is what GitHub still renders as a table. The names have to be distinct,
+ * because six rows naming five switches is five switches. And the sentence is
+ * read inside the section rather than anywhere in the file.
  */
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']
 const switchHeading = readmeRaw.match(/^### The ([a-z]+) switches$/m)
-const switchSentence = readmeRaw.match(/^([A-Z][a-z]+) environment variables change what the gates do\./m)
 
-if (!switchHeading || !switchSentence) {
+if (!switchHeading) {
   failed++
-  console.error('FAIL  the switches section no longer carries both of its counts, so this gate has nothing to compare')
-  console.error('      Expected a "### The <word> switches" heading and a "<Word> environment variables change what the gates do." sentence.')
+  console.error('FAIL  the switches section has no "### The <word> switches" heading, so this gate has nothing to compare')
 } else {
   const after = readmeRaw.slice(readmeRaw.indexOf(switchHeading[0]) + switchHeading[0].length)
-  const section = after.split(/\n#{2,3} |\n---/)[0]
-  const rows = section.split('\n').filter((line) => /^\| `[A-Z_0-9]+(=1)?` \|/.test(line))
-  const spelled = NUMBER_WORDS[rows.length] ?? String(rows.length)
-  const said = [switchHeading[1], switchSentence[1].toLowerCase()]
+  /* The section ends at the next heading of any level, or at a rule. */
+  const sectionRaw = after.split(/\n#{1,6} |\n---/)[0]
+  /* What a renderer does not show is not in the table. */
+  const section = sectionRaw.replace(/```[\s\S]*?```/g, '\n').replace(/<!--[\s\S]*?-->/g, '\n')
+  const switchSentence = section.match(/^ {0,3}([A-Z][a-z]+) environment variables change what the gates do\./m)
 
-  if (rows.length === 0) {
+  const lines = section.split('\n')
+  const delimiter = lines.findIndex((line) => /^ {0,3}\|[\s:|-]+\|\s*$/.test(line))
+  const body = []
+  for (let i = delimiter + 1; delimiter !== -1 && i < lines.length; i++) {
+    if (!/^ {0,3}\|/.test(lines[i])) break
+    body.push(lines[i])
+  }
+  const names = body.map((line) => (line.match(/`([^`]+)`/) ?? [])[1] ?? '')
+  const distinct = new Set(names.filter(Boolean))
+
+  if (!switchSentence) {
     failed++
-    console.error('FAIL  the switches table has no rows this gate can recognise, so its counts are unheld')
-  } else if (said.some((word) => word !== spelled)) {
+    console.error('FAIL  the switches section no longer says how many switches there are in prose')
+    console.error('      Expected "<Word> environment variables change what the gates do." inside the section itself.')
+  } else if (delimiter === -1 || body.length === 0) {
     failed++
-    console.error(
-      `FAIL  the switches table has ${rows.length} rows and the README calls it ${said[0]} in the heading and ${said[1]} in the sentence`,
-    )
-    console.error(`      Both should say ${spelled}: ${rows.map((line) => line.split('`')[1]).join(', ')}.`)
+    console.error('FAIL  the switches section has no table a renderer would draw, so its counts are unheld')
+    console.error('      A fenced block or a commented out table is not a table.')
+  } else if (names.some((name) => name === '')) {
+    failed++
+    console.error(`FAIL  ${names.filter((n) => n === '').length} of the ${body.length} switch rows do not name a switch in code`)
+  } else if (distinct.size !== body.length) {
+    failed++
+    console.error(`FAIL  the switches table has ${body.length} rows naming ${distinct.size} switches`)
+    console.error(`      ${names.join(', ')}. A row repeated is not a switch added.`)
   } else {
-    console.log(`  ok      the switches table has ${rows.length} rows and both counts say ${spelled}`)
+    const spelled = NUMBER_WORDS[distinct.size] ?? String(distinct.size)
+    const said = [switchHeading[1], switchSentence[1].toLowerCase()]
+    if (said.some((word) => word !== spelled)) {
+      failed++
+      console.error(
+        `FAIL  the switches table names ${distinct.size} switches and the README calls it ${said[0]} in the heading and ${said[1]} in the sentence`,
+      )
+      console.error(`      Both should say ${spelled}: ${names.join(', ')}.`)
+    } else {
+      console.log(`  ok      the switches table names ${distinct.size} switches and both counts say ${spelled}`)
+    }
   }
 }
 
