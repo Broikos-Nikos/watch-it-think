@@ -12,7 +12,9 @@
         "repository": "https://github.com/Broikos-Nikos/bslm.git",
         "commit": "50aafae",
         "sha256": "e3828414e3dc3d4f94dd75dbdf45d2721c649bb84282fe0e51c77d98efc0f682",
-        "obtainable": false
+        "obtainable": true,
+        "publishedAt": "f018209",
+        "url": "https://raw.githubusercontent.com/Broikos-Nikos/bslm/f018209/data/test.jsonl"
       },
       "method": "Count the gold word tags in the evaluated rows and take the share that are O. 54,472 of 72,652, which is 74.98 percent. 39.64 percent of rows carry no non-O tag at all.",
       "foundBy": "audits/watch-it-think-2026-09-21-measurement.md, finding F6",

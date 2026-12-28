@@ -76,11 +76,14 @@ word scores 74.98%, because most words carry no slot. 97.28% is good, and it is
 not as good as it looks next to the intent number.
 
 That baseline is the one number on this page that no command here reproduces: it
-was counted over the gold tags in the held out set, and that file is not
-distributed by this repository or by `bslm`. It is pinned in
-[`docs/upstream.json`](docs/upstream.json) with the file's sha256 and the method,
-and `npm run check:upstream` asserts that every percentage in this README is
-either rebuilt from `meta.json` or pinned there.
+was counted over the gold tags in the held out set, which lives in `bslm` rather
+than here. It is pinned in [`docs/upstream.json`](docs/upstream.json) with the
+file's sha256 and the method, and `npm run check:upstream` asserts that every
+percentage in this README is either rebuilt from `meta.json` or pinned there.
+The file itself is
+[`data/test.jsonl`](https://github.com/Broikos-Nikos/bslm/blob/main/data/test.jsonl),
+published on 28 December 2026, so the count can be repeated: 54,472 of the 72,652
+gold word tags are `O`, which is 74.98 percent.
 
 Latency, int8, native onnxruntime at one thread, 200 repeats a length:
 
@@ -158,17 +161,19 @@ open. Commit messages cite the identifiers in it.
 
 ## The honest limits
 
-- **The weights and the test set are not in this repository and not in `bslm`
-  either.** `meta.json` records their size and sha256 and says `obtainable:
-  false` for both. You can check that you have the same files; you cannot get
-  them from here. The int8 graph the page runs on *is* committed, and it is now
+- **The weights are not in this repository and not in `bslm` either.**
+  `meta.json` records the checkpoint's size and sha256 and says `obtainable:
+  false`. You can check that you have the same file; you cannot get it from here.
+  The test set was in that position until 28 December 2026 and no longer is: it
+  is committed in `bslm` as `data/test.jsonl`, and `docs/upstream.json` now says
+  `obtainable: true` with the commit it went up in. The int8 graph the page runs on *is* committed, and it is now
   recorded the same way: `quantisation.sha256Int8`, which `check:meta`
   recomputes from the bytes on every build, so the accuracy numbers can be
   reproduced from this clone alone and you can tell that the 5,284,077 bytes
   your browser just ran are the 5,284,077 bytes they were measured on. The MIT
   licence
   covers everything that is in this repository, that graph included. The
-  training checkpoint and the held out set are simply not distributed.
+  training checkpoint is simply not distributed.
 - **A first visit is about 8.1 MB over the wire.** That is 19.9 MB of files,
   gzipped by the host: GitHub Pages compresses `application/wasm`, which was
   checked against a real response rather than assumed. Most of it is the
