@@ -5,7 +5,7 @@ Commit messages cite identifiers like `WDR-F1`. This is what they refer to.
 Seventeen audit passes and the workspace sweeps. Each pass was run against
 one assigned perspective and nothing else.
 
-**207 findings, 156 closed, 51 open**, across the 17 perspectives that produced them.
+**207 findings, 157 closed, 50 open**, across the 17 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -166,7 +166,7 @@ queue does not.
 
 ## `WR`, recruiter
 
-12 findings, 9 closed.
+12 findings, 10 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -178,7 +178,7 @@ queue does not.
 | `WR-F6` | medium | fixed, tick 214 | Seven of the eleven rows in the file list carry the same commit message |
 | `WR-F7` | medium | fixed, tick 57 | On a phone the moving picture is a 356 by 235 smear |
 | `WR-F8` | medium | fixed, tick 58 | The page makes a different promise from the one that got me there |
-| `WR-F12` | medium | open | The profile pins two archived batch file Caesar ciphers and neither of the two repositories worth reading |
+| `WR-F12` | medium | fixed, tick 279 | The profile pins two archived batch file Caesar ciphers and neither of the two repositories worth reading. Read live on 28 December: the pins are agentscope, bslm, semcache, sqlguard and tokenlab, one slot empty, no archived repository among them. The two 2019 Caesar ciphers were unpinned by the owner some time after 23 October. What the finding also asked for, that the pins point at the work worth reading, is counted separately by check-profile: 13 of 17 published projects are unpinned and the profile README names none of them. |
 | `WR-F9` | low | open | 'Why you can believe them' answers an accusation nobody has made yet |
 | `WR-F10` | low | open | The page link has no card |
 | `WR-F11` | low | fixed, tick 57 | The picture weighs 3.85 MB, and a better encoder is not the fix |
