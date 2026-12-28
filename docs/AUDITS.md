@@ -5,7 +5,7 @@ Commit messages cite identifiers like `WDR-F1`. This is what they refer to.
 Seventeen audit passes and the workspace sweeps. Each pass was run against
 one assigned perspective and nothing else.
 
-**207 findings, 157 closed, 50 open**, across the 17 perspectives that produced them.
+**207 findings, 158 closed, 49 open**, across the 17 perspectives that produced them.
 
 Held to the workspace queue this project is built from by
 `tools/check-audit-status.mjs`, which fails if a row here says anything the
@@ -312,7 +312,7 @@ Not a perspective and not an agent. Findings raised against this project while
 a class found somewhere else in the workspace was being swept across all eight,
 kept here because commit messages cite them like any other.
 
-31 findings, 23 closed.
+31 findings, 24 closed.
 
 | id | severity | status | finding |
 |---|---|---|---|
@@ -338,7 +338,7 @@ kept here because commit messages cite them like any other.
 | `WNET-F1` | low | fixed, tick 189 | The README promises the model runs in your browser and nothing holds it: no gate watches the wire |
 | `WRACE-F1` | low | fixed, tick 196 | The recording in the README still showed the defect the audit filed it for |
 | `WRAMP-F1` | low | fixed, tick 184 | Nothing held the 256 step ramp table against the curve it was built from |
-| `WPRO-F1` | medium | open | The profile text names bslm, axium and oneclaw and none of the three published pages, and the bio and website fields are empty |
+| `WPRO-F1` | medium | fixed, tick 280 | The profile text names bslm, axium and oneclaw and none of the three published pages, and the bio and website fields are empty. Both halves closed on 29 December by reading GitHub rather than a local copy. The README names all 17 published projects now, each line the repository's own description shortened, and the live raw file carries 17 links to github.com/Broikos-Nikos, so `published_unnamed` falls 17 to 0 and the probe stops reproducing. The API returns bio, blog and location filled where tick 215 found them empty; company and twitter stay null on purpose, because there is no company to name and no account to point at. |
 | `WTAP-F1` | low | open | Controls shorter than 24 pixels at a phone width |
 | `WSIX-F1` | low | fixed, tick 276 | The switches section counted its own switches wrong, in both of the two places it states the count. The table had six rows under a heading reading "The five switches" and a sentence reading "Five environment variables change what the gates do"; FFMPEG was documented into it and neither count moved. That section exists because WM2-F10 found that a switch armed by a string nobody can find is a switch nobody sets, so a section miscounting its own switches is the same defect one level up. `check:claims` reads the heading word, the sentence word and the rows now, and six breaks fail it: either count put back to five, a seventh row added, the heading removed, one row mangled so it is not counted, and every row mangled. |
 | `WSIX-A1` | low | fixed, tick 276 | The assertion stayed green while the rendered table showed fewer switches than the count. Four shapes passed it, all found by the auditor in one pass on the day it was written: a blank line after the third row renders three rows, the FFMPEG row inside an HTML comment renders five, the whole table inside a backtick fence renders as code rather than a table, which is my break rather than the auditor whose own moved only the FFMPEG row, and a duplicated `RELEASE` row renders six rows naming five switches. The table is taken the way a renderer takes it now: comments and fenced blocks removed, the first delimiter row found, then the contiguous pipe lines under it, and the names have to be distinct. All four fail. |
