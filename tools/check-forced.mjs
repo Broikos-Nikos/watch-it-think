@@ -86,12 +86,29 @@ try {
     await page.waitForFunction(() => document.querySelectorAll('[data-head-cell]').length > 0, null, { timeout: 180_000 })
     await page.waitForTimeout(400)
 
-    const bg = await page.evaluate(() =>
-      getComputedStyle(document.body)
-        .backgroundColor.match(/\d+/g)
-        .map(Number)
-        .slice(0, 3),
-    )
+    /* WCOL-F1: the page's own background, which the thumbnail distances below are
+       measured against. A body with alpha 0 paints nothing and the question goes to
+       the root; a colour this cannot turn into three channels stops the gate instead
+       of being read as black, which is what rgba(0, 0, 0, 0) and oklch() both were. */
+    const bg = await page.evaluate(() => {
+      const alphaOf = (v) => {
+        if (v === 'transparent') return 0
+        const cut = v.lastIndexOf('/')
+        if (cut !== -1) return Number(v.slice(cut + 1).replace(/[^\d.]/g, ''))
+        const n = v.match(/[\d.]+/g) ?? []
+        return /^rgba\(/.test(v) && n.length === 4 ? Number(n[3]) : 1
+      }
+      const painted = (el) => {
+        const v = getComputedStyle(el).backgroundColor
+        return alphaOf(v) === 0 ? null : v
+      }
+      const v = painted(document.body) ?? painted(document.documentElement) ?? 'transparent'
+      const parts = /^rgba?\(/.test(v) ? (v.match(/[\d.]+/g) ?? []) : []
+      if (alphaOf(v) !== 1 || (parts.length !== 3 && parts.length !== 4)) {
+        throw new Error(`the page background is ${v}, which is not three opaque channels`)
+      }
+      return parts.slice(0, 3).map(Number)
+    })
 
     /* Each head's own strongest link, read off the caption the page writes for
        whatever head is selected, and how far its thumbnail reaches from the

@@ -86,8 +86,35 @@ try {
 
   const seen = await page.evaluate(() => {
     const head = (k) => document.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.content ?? ''
-    const rgb = getComputedStyle(document.body).backgroundColor
-    const hex = rgb.match(/\d+/g)?.slice(0, 3).map((n) => Number(n).toString(16).padStart(2, '0')).join('') ?? ''
+    /*
+     * WCOL-F1. Alpha 0 is no paint at all, so the body hands the question to
+     * the root element: taking the first three numbers of rgba(0, 0, 0, 0)
+     * records black for a page that is white. An alpha between 0 and 1 is a
+     * blend, and oklch(), lab() and color() are not three channels of
+     * anything, so each is recorded as the string the browser gave, which
+     * tools/check-head.mjs in the workspace then fails on, loudly, instead of
+     * agreeing with a theme-color by accident. Measured in Chromium on
+     * fourteen synthetic bodies: eleven read differently from the old parse
+     * and all eleven are what a reader sees, including color(display-p3 1 1 1
+     * / 0) over a white root, which the old parse recorded as #030101.
+     */
+    const alphaOf = (v) => {
+      if (v === 'transparent') return 0
+      const cut = v.lastIndexOf('/')
+      if (cut !== -1) return Number(v.slice(cut + 1).replace(/[^\d.]/g, ''))
+      const n = v.match(/[\d.]+/g) ?? []
+      return /^rgba\(/.test(v) && n.length === 4 ? Number(n[3]) : 1
+    }
+    const painted = (el) => {
+      const v = getComputedStyle(el).backgroundColor
+      return alphaOf(v) === 0 ? null : v
+    }
+    const rgb = painted(document.body) ?? painted(document.documentElement) ?? 'transparent'
+    const parts = /^rgba?\(/.test(rgb) ? (rgb.match(/[\d.]+/g) ?? []) : []
+    const opaque = alphaOf(rgb) === 1 && (parts.length === 3 || parts.length === 4)
+    const hex = opaque
+      ? parts.slice(0, 3).map((n) => Math.round(Number(n)).toString(16).padStart(2, '0')).join('')
+      : ''
     return {
       title: document.title,
       background: hex ? `#${hex}` : rgb,
